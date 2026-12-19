@@ -1,0 +1,636 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ph}{\widehat{\varphi}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\Alt}{\operatorname{Alt}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\PSL}{\operatorname{PSL}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\Heis}{\operatorname{Heis}}
+\newcommand{\Aut}{\operatorname{Aut}}
+
+\title[Dual Euler Totient on Boolean Intervals of Finite Groups]{Normal-Subgroup Factorization, Solvable Resolution, and Sharp Low-Rank Bounds for the Dual Euler Totient on Boolean Intervals of Finite Groups}
+
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $G$ be a finite group and $H \le G$ a subgroup whose overgroup interval $[H,G]$ in the subgroup lattice $\mathcal{L}(G)$ is isomorphic to the Boolean lattice $\mathcal{B}_n$ of rank $n$. Balodi and Palcoux (\emph{J.\ Combin.\ Theory Ser.\ A} \textbf{157} (2018), 49-69; arXiv:1604.06765v7) introduced the dual Euler totient $\ph(H,G) := \sum_{K \in [H,G]} \mu(H,K)\,|G:K|$ and conjectured that $\ph(H,G) \neq 0$ for every Boolean interval (Conjecture~1.5), that the order complex $\Delta(C(H,G))$ of the proper coset poset is not contractible (Conjecture~1.6), and asked whether $\hat{C}(H,G)$ is Cohen-Macaulay with nonzero top reduced Betti number (Question~1.8), whether $\varphi(H,G),\ph(H,G) \ge 2^{n-1}$ for rank $n \ge 1$ (p.~58), and whether a nontrivial finite group $G$ is linearly primitive if and only if it admits a core-free proper subgroup $H$ with $[H,G]$ bottom Boolean (Question~3.25).
+
+This paper establishes six unconditional theorems proved analytically for all finite groups without the classification of finite simple groups or computer assistance:
+(1)~a normal-subgroup factorization theorem showing that for every $N \trianglelefteq G$, both $\ph(H,G)$ and $\varphi(H,G)$ factor multiplicatively across $[H,HN]$ and $[HN,G]$, and $[H,G]$ is group-complemented if and only if both factors are;
+(2)~a complete resolution of Conjectures~1.5 and~1.6, Question~1.8, and the optimal $2^{n-1}$ lower bound whenever $G/\core_G(H)$ is solvable, showing every such Boolean interval is group-complemented with $|K_I:H|=\prod_{i\in I}|K_i:H|$ and $\ph(H,G)=\varphi(H,G)=\prod_{i=1}^n(|K_i:H|-1)\ge 2^{n-1}$;
+(3)~normal-atom stripping and a no-two-index-$2$-coatoms lemma valid in all ranks;
+(4)~sharp unconditional bounds $\ph(H,G) \ge 2^{n-1}$ for all finite groups of rank $n \le 3$ (with $\ph(H,G) \ge 8$ in rank~$3$ when no atom has index~$2$, and exact classification of all equality cases), together with rank~$4$ whenever some atom has index~$2$ or $\sum_{i=1}^4 |K_i:H|^{-1} \le 1$;
+(5)~a minimal-counterexample structure theorem showing any minimal-index counterexample to Conjecture~1.5 has $\core_G(H)=1$, rank $n \ge 4$, no normal atoms (all atom indices $\ge 3$), no normal coatoms (all coatom indices $\ge 3$), $G = HN$ for every nontrivial $N \trianglelefteq G$, and exclusively non-abelian minimal normal subgroups; and
+(6)~a complete unconditional resolution of Question~3.25 for all nontrivial finite nilpotent groups (including all nontrivial finite $p$-groups) and all finite groups with a unique minimal normal subgroup of prime order.
+Conjecture~1.5 in general remains open for non-solvable finite groups of rank $n \ge 4$ satisfying item~(5) above.
+
+Separately from the analytical proofs above, exact pure-stdlib integer Python verification (\texttt{src/verify\_zero\_float.py}, AST zero-float) checks $152$ Boolean intervals across $11$ finite solvable groups ($1{,}066$ normal-subgroup factorizations, $85$ normal-atom strippings), $12$ extremal and non-group-complemented intervals, $15$ $p$-groups and $5$ composite nilpotent groups for Question~3.25, and bounded arithmetic grids ($1{,}137$ rank-$2$ and $293$ rank-$3$ tuples). A $50$-digit \texttt{mpmath} script (\texttt{src/hp\_check.py}) provides $29$ high-precision numerical cross-checks only (not a proof of exactness). A Pure-\texttt{Init} Lean~4.36.0 module (\texttt{lean/BooleanIntervals.lean}, $36$ audited declarations, \texttt{leanchecker {-}{-}fresh} clean, all axioms within $\{\mathtt{propext},\mathtt{Classical.choice},\mathtt{Quot.sound}\}$) mechanically verifies the universal alternating-sum factorization, stripping, product formula, all-rank $2^{n-1}$ inequality, cardinality identity, all-dimension rank-$1/2/3/4$ arithmetic bounds, three abstract structural lemmas, and $13$ exact integer certificates; the full concrete finite-group subgroup-lattice arguments remain paper proofs rather than Mathlib-level formalizations.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Context}
+
+Let $G$ be a finite group and let $H \le G$ be a subgroup. Write $[H,G]$ (also denoted $\mathcal{O}_G(H)$ in \cite{lmps}) for the interval $\{K \le G : H \le K \le G\}$ in the subgroup lattice $\mathcal{L}(G)$, equipped with its M\"obius function $\mu$. Following Hall~\cite{hall} and Balodi-Palcoux~\cite{bp}, the \emph{Euler totient} and \emph{dual Euler totient} of $[H,G]$ are defined by
+\begin{equation}\label{eq:totients}
+\varphi(H,G) := \sum_{K \in [H,G]} \mu(K,G)\,|K:H|,
+\qquad
+\ph(H,G) := \sum_{K \in [H,G]} \mu(H,K)\,|G:K|.
+\end{equation}
+Here $\varphi(H,G)$ counts the right cosets $Hg$ such that $\langle H, g \rangle = G$, and Ore's classical theorem~\cite{ore} asserts that $\varphi(H,G) > 0$ whenever $[H,G]$ is distributive. In the dual direction, Palcoux~\cite{pal18,pal17a} and Balodi-Palcoux~\cite{bp} showed that if $[H,G]$ is distributive and $\ph(H,G) \neq 0$, then $[H,G]$ is \emph{linearly primitive}, meaning there exists an irreducible complex representation $V$ of $G$ such that the pointwise stabilizer of the fixed-point subspace $V^H$ equals $H$, i.e., $G_{(V^H)} = H$ (Theorem~1.4 and Theorem~3.10 of \cite{bp}). For $H=1$, linear primitivity of $G$ means that $G$ admits a faithful irreducible complex representation.
+
+Suppose now that $[H,G] \cong \mathcal{B}_n$ is a Boolean lattice of rank $n \ge 0$, with atoms $K_1,\dots,K_n$. For each subset $I \subseteq [n] := \{1,\dots,n\}$, write $K_I := \bigvee_{i\in I} K_i$ (with $K_\emptyset = H$ and $K_{[n]} = G$), and let $I^c := [n]\setminus I$ denote the complement of $I$, so that $K_{I^c} = K_I^{\complement}$ is the unique lattice complement of $K_I$ in $[H,G]$. Then $\mu(H,K_I) = (-1)^{|I|}$ and $\mu(K_I,G) = (-1)^{n-|I|}$, so~\eqref{eq:totients} simplifies to
+\begin{equation}\label{eq:bool-totients}
+\ph(H,G) = \sum_{I \subseteq [n]} (-1)^{|I|}\,|G:K_I|,
+\qquad
+\varphi(H,G) = \sum_{I \subseteq [n]} (-1)^{n-|I|}\,|K_I:H|.
+\end{equation}
+A Boolean interval $[H,G]$ is called \emph{group-complemented} (Definition~3.14 of~\cite{bp}) if $K_I K_{I^c} = G$ for every $I \subseteq [n]$; by Lemma~3.13 of~\cite{bp}, this is equivalent to $K_I K_{I^c} = K_{I^c} K_I$ and also to $|K_I:H|\,|K_{I^c}:H| = |G:H|$ for all $I \subseteq [n]$. When $[H,G]$ is group-complemented, $\ph(H,G) = \varphi(H,G) > 0$ (Lemma~3.16 and Corollary~3.17 of~\cite{bp}), and the bounded coset poset $\hat{C}(H,G)$ is Cohen-Macaulay with top reduced Betti number $\tilde{\beta}_{n-1}(\Delta(C(H,G))) = \varphi(H,G) > 0$ (Theorem~1.7 of~\cite{bp}).
+
+For general Boolean intervals, the following problems from Balodi-Palcoux~\cite{bp} (referencing exact numbering in arXiv:1604.06765v7 and \emph{J.\ Combin.\ Theory Ser.\ A} \textbf{157} (2018), 49-69) motivated the present work:
+\begin{itemize}
+\item \textbf{Conjecture~1.5} (\texttt{hatchi}): If $[H,G]$ is Boolean, then $\ph(H,G) \neq 0$.
+\item \textbf{Conjecture~1.6}: If $[H,G]$ is Boolean, then $\Delta(C(H,G))$ is not contractible.
+\item \textbf{Question~1.8} (\texttt{QCM}): Is $\hat{C}(H,G)$ Cohen-Macaulay for every Boolean interval $[H,G]$, with nonzero top reduced Betti number?
+\item \textbf{Lower bound question} (p.~58, following Lemma~3.12): If $[H,G]$ is Boolean of rank $n \ge 1$, do $\varphi(H,G) \ge 2^{n-1}$ and $\ph(H,G) \ge 2^{n-1}$ hold? (Optimal, as realized by $[1 \times S_2^{n-1},\, S_2 \times S_3^{n-1}]$.)
+\item \textbf{Question~3.25} (\texttt{coco}): Is a (nontrivial) finite group $G$ linearly primitive if and only if there exists a core-free proper subgroup $H < G$ with $[H,G]$ bottom Boolean? (Recall an interval $[H,G]$ is \emph{bottom Boolean} if $[H,B]$ is Boolean, where $B$ is the join of all atoms of $[H,G]$.)
+\end{itemize}
+
+Prior work verified Conjecture~1.5 and Question~1.8 for $|G:H| < 32$ via GAP (Remark~4.19 of~\cite{bp}), proved $\ph(H,G) \ge 1$ in rank~$2$ (Lemma~4.17 of~\cite{bp}), checked Question~3.25 for $p$-groups of order $< 3^7$ excluding $2^9,2^{10},2^{11}$ (and groups of order $< 512$ in~\cite{pal17b}), established dual Ore's theorem for rank $< 7$ and index $< 9720$~\cite{pal16}, classified Boolean overgroup lattices of rank $\ge 3$ in alternating and symmetric groups~\cite{lmps}, and proved that Chevalley-type Boolean intervals $[B,G]$ are strongly non-group-complemented~\cite{ps}.
+
+\subsection{Summary of Results and Honest Scope}
+
+Our contributions are purely elementary and self-contained, using neither the classification of finite simple groups (CFSG) nor computer search in any proof:
+\begin{enumerate}
+\item \textbf{Theorem~\ref{thm:norm-factor}} (Normal-Subgroup Factorization): For every finite group $G$, every Boolean interval $[H,G] \cong \mathcal{B}_n$, and every $N \trianglelefteq G$, both $\ph(H,G)$ and $\varphi(H,G)$ factor multiplicatively across $[H,HN]$ and $[HN,G]$, and $[H,G]$ is group-complemented if and only if both factors are.
+\item \textbf{Theorem~\ref{thm:solvable}} (Solvable Resolution): If $[H,G] \cong \mathcal{B}_n$ and $G/\core_G(H)$ is solvable, then $[H,G]$ is group-complemented, $|K_I:H| = \prod_{i\in I}|K_i:H|$ for all $I \subseteq [n]$, and $\ph(H,G) = \varphi(H,G) = \prod_{i=1}^n(|K_i:H|-1) \ge 2^{n-1}$ (for $n \ge 1$). Combined with Theorem~1.7 and Corollary~3.17 of~\cite{bp}, this resolves Conjectures~1.5 and~1.6, Question~1.8, and the optimal $2^{n-1}$ lower bound for all finite solvable groups (of arbitrary rank and index).
+\item \textbf{Lemma~\ref{lem:no-two-idx2}} and \textbf{Theorem~\ref{thm:strip}} (Structural Reductions): No Boolean interval of rank $\ge 2$ has two distinct coatoms of index~$2$. Whenever an atom $K_1$ satisfies $H \trianglelefteq K_1$ (automatic if $|K_1:H|=2$), $p = |K_1:H|$ is prime, $K_1$ normalizes every other atom $K_j$ and every $K_I$ ($1 \notin I$), and both $\ph(H,G)$ and $\varphi(H,G)$ multiply by $p-1$ when passing from $M = K_{[n]\setminus\{1\}}$ to $G$.
+\item \textbf{Theorem~\ref{thm:lowrank}} (Sharp Low-Rank Bounds): For every finite group $G$ (without solvability) and every Boolean interval $[H,G] \cong \mathcal{B}_n$ with $n \in \{1,2,3\}$, we have $\ph(H,G) \ge 2^{n-1}$, with exact classification of all equality cases; in rank~$3$, if no atom has index~$2$, then $\ph(H,G) \ge 8$ (again with exact equality characterization). In rank~$4$, $\ph(H,G) \ge 8$ whenever some atom has index~$2$, and $\ph(H,G) \ge 9$ whenever all atom indices are $\ge 3$ and $\sum_{i=1}^4 |K_i:H|^{-1} \le 1$.
+\item \textbf{Theorem~\ref{thm:mince}} (Minimal Counterexample Structure): Any minimal-index counterexample $[H,G]$ to Conjecture~1.5 satisfies $\core_G(H)=1$, rank $n \ge 4$, no normal atoms (all $|K_i:H| \ge 3$), no normal coatoms (all $|G:M_i| \ge 3$), $G=HN$ for every nontrivial $N \trianglelefteq G$, and exclusively non-abelian minimal normal subgroups.
+\item \textbf{Theorem~\ref{thm:q325}} (Question~3.25 for Nilpotent Groups): Every nontrivial finite nilpotent group $G$ (in particular every nontrivial finite $p$-group, removing the finite GAP bound of~\cite{bp}) satisfies Question~3.25, as does every finite group with a unique minimal normal subgroup of prime order.
+\end{enumerate}
+
+\noindent\textbf{Status of the full conjectures.} Conjecture~1.5, Conjecture~1.6, Question~1.8, and Question~3.25 remain open in full generality for arbitrary non-solvable finite groups (specifically, rank $n \ge 4$ intervals satisfying Theorem~\ref{thm:mince} for Conjecture~1.5).
+
+\section{Normal-Subgroup Factorization and Solvable Resolution}
+
+Recall that for any subgroup $H \le G$, its normal core is $\core_G(H) := \bigcap_{g\in G} g^{-1}Hg$. Modding out by $\core_G(H)$ gives a lattice isomorphism $[H,G] \cong [H/\core_G(H),\, G/\core_G(H)]$ preserving all subgroup indices, group-complementarity, $\varphi$, and $\ph$.
+
+\begin{theorem}[Normal-Subgroup Factorization]\label{thm:norm-factor}
+Let $G$ be a finite group, let $[H,G] \cong \mathcal{B}_n$ be a Boolean interval with atoms $K_1,\dots,K_n$, and let $N \trianglelefteq G$ be any normal subgroup. Since $HN$ is a subgroup containing $H$, we have $HN = K_S$ for a unique subset $S \subseteq [n]$. Write $T := [n] \setminus S$. Then:
+\begin{enumerate}
+\item For every $I \subseteq [n]$, writing $I_1 := I \cap S$ and $I_2 := I \cap T$, we have $K_I \cap HN = K_{I_1}$, $K_I(HN) = K_I N = K_{I_2 \cup S}$, and
+\begin{equation}\label{eq:idx-factor}
+|K_I : H| = |K_{I_1} : H|\,|K_{I_2 \cup S} : HN|.
+\end{equation}
+\item Both totients factor multiplicatively:
+\begin{equation}\label{eq:phi-factor}
+\ph(H,G) = \ph(H,HN)\,\ph(HN,G),
+\qquad
+\varphi(H,G) = \varphi(H,HN)\,\varphi(HN,G).
+\end{equation}
+\item The interval $[H,G]$ is group-complemented if and only if both $[H,HN]$ and $[HN,G]$ are group-complemented.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Because $[H,G] \cong \mathcal{B}_n$ and $HN = K_S$, we immediately have $K_I \cap HN = K_I \cap K_S = K_{I \cap S} = K_{I_1}$. Since $N \trianglelefteq G$, the product $K_I N$ is a subgroup of $G$. Moreover $H \le K_I$, so $K_I N = K_I(HN)$. Any subgroup containing both $K_I$ and $HN$ contains $K_I(HN)$, so $K_I(HN) = K_I \vee K_S = K_{I \cup S} = K_{I_2 \cup S}$. By the subgroup product cardinality identity,
+\[
+|K_{I_2 \cup S}| = |K_I(HN)| = \frac{|K_I|\,|HN|}{|K_I \cap HN|} = \frac{|K_I|\,|HN|}{|K_{I_1}|}.
+\]
+Dividing both sides by $|H|\,|HN|$ yields $|K_{I_2 \cup S} : HN| = |K_I : H| / |K_{I_1} : H|$, which is~\eqref{eq:idx-factor}.
+
+(2) Using~\eqref{eq:idx-factor} and the index relation $|G:H| = |G:HN|\,|HN:H|$, we obtain for every $I = I_1 \sqcup I_2$ ($I_1 \subseteq S$, $I_2 \subseteq T$):
+\[
+|G : K_I| = \frac{|G:H|}{|K_I:H|} = \frac{|HN:H|}{|K_{I_1}:H|}\cdot\frac{|G:HN|}{|K_{I_2\cup S}:HN|} = |HN:K_{I_1}|\,|G:K_{I_2\cup S}|.
+\]
+Since $(-1)^{|I|} = (-1)^{|I_1|}(-1)^{|I_2|}$, summing over all $I_1 \subseteq S$ and $I_2 \subseteq T$ gives
+\[
+\ph(H,G) = \left(\sum_{I_1 \subseteq S} (-1)^{|I_1|}|HN:K_{I_1}|\right)
+\left(\sum_{I_2 \subseteq T} (-1)^{|I_2|}|G:K_{I_2\cup S}|\right)
+= \ph(H,HN)\,\ph(HN,G).
+\]
+Likewise, $(-1)^{n-|I|} = (-1)^{|S|-|I_1|}(-1)^{|T|-|I_2|}$, so~\eqref{eq:idx-factor} gives
+\[
+\varphi(H,G) = \left(\sum_{I_1 \subseteq S} (-1)^{|S|-|I_1|}|K_{I_1}:H|\right)
+\left(\sum_{I_2 \subseteq T} (-1)^{|T|-|I_2|}|K_{I_2\cup S}:HN|\right)
+= \varphi(H,HN)\,\varphi(HN,G).
+\]
+
+(3) For any $I = I_1 \sqcup I_2$, let $J_1 := S \setminus I_1$ and $J_2 := T \setminus I_2$, so $I^c = J_1 \sqcup J_2$. Multiplying~\eqref{eq:idx-factor} for $I$ and $I^c$ yields
+\[
+|K_I:H|\,|K_{I^c}:H| = \bigl(|K_{I_1}:H|\,|K_{J_1}:H|\bigr)\bigl(|K_{I_2\cup S}:HN|\,|K_{J_2\cup S}:HN|\bigr).
+\]
+By cardinality of subset products and $K_I \cap K_{I^c} = H$, we have $|K_I:H|\,|K_{I^c}:H| \le |G:H|$ with equality if and only if $K_I K_{I^c} = G$. Similarly, $|K_{I_1}:H|\,|K_{J_1}:H| \le |HN:H|$ and $|K_{I_2\cup S}:HN|\,|K_{J_2\cup S}:HN| \le |G:HN|$. Because $|HN:H|\,|G:HN| = |G:H|$, the product achieves equality for all $I \subseteq [n]$ if and only if both factors achieve equality for all $I_1 \subseteq S$ and all $I_2 \subseteq T$.
+\end{proof}
+
+\begin{corollary}[Normal Coatom Reduction]\label{cor:norm-coatom}
+Let $[H,G] \cong \mathcal{B}_n$ ($n \ge 1$) be a Boolean interval. If some coatom $M$ is normal in $G$ (in particular, if $|G:M| = 2$), then $p := |G:M|$ is prime, and
+\[
+\ph(H,G) = (p-1)\,\ph(H,M),
+\qquad
+\varphi(H,G) = (p-1)\,\varphi(H,M).
+\]
+\end{corollary}
+
+\begin{proof}
+Since $M$ is maximal in $G$ and $M \trianglelefteq G$, the quotient $G/M$ has no proper nontrivial subgroups, so $p = |G:M|$ is prime. Apply Theorem~\ref{thm:norm-factor} with $N = M$: since $H \le M$, we have $HN = M$, and $[M,G] \cong \mathcal{B}_1$ satisfies $\ph(M,G) = \varphi(M,G) = |G:M|-1 = p-1$.
+\end{proof}
+
+\begin{lemma}[Abelian Normal Factor Lemma]\label{lem:ab-factor}
+Let $G$ be a finite group, let $[H,G] \cong \mathcal{B}_n$ be a Boolean interval, and let $N \trianglelefteq G$ be an abelian normal subgroup such that $G = HN$. Then $[H,G]$ is group-complemented, $|K_I:H| = \prod_{i\in I}|K_i:H|$ for every $I \subseteq [n]$, and
+\[
+\ph(H,G) = \varphi(H,G) = \prod_{i=1}^n (|K_i:H| - 1).
+\]
+\end{lemma}
+
+\begin{proof}
+For any subgroup $K \in [H,G]$, Dedekind's modular law (since $H \le K \le HN$) gives $K = H(K \cap N)$. Because $N \trianglelefteq G$ and $H \le K$, the subgroup $H$ normalizes $K \cap N$, so $K = H(K \cap N) = (K \cap N)H$. Given any two subgroups $K, L \in [H,G]$, since $N$ is abelian, the subgroups $K \cap N$ and $L \cap N$ commute elementwise, and $H$ normalizes their product $(K \cap N)(L \cap N)$. Therefore
+\[
+KL = H(K\cap N)(L\cap N)H = H(K\cap N)(L\cap N) = (L\cap N)(K\cap N)H = LK,
+\]
+so $KL$ is a subgroup of $G$ and hence $K \vee L = KL$.
+
+We now prove $|K_I:H| = \prod_{i\in I}|K_i:H|$ by induction on $|I|$. For $|I|=0$ and $|I|=1$ this is immediate. For $|I| \ge 2$, choose $j \in I$ and set $I' = I \setminus \{j\}$. Since $K_I = K_{I'} \vee K_j = K_{I'} K_j$ and $K_{I'} \cap K_j = H$ (by Booleanity), the product formula gives
+\[
+|K_I:H| = \frac{|K_{I'}K_j|}{|H|} = \frac{|K_{I'}|\,|K_j|}{|H|^2} = |K_{I'}:H|\,|K_j:H| = \prod_{i\in I}|K_i:H|.
+\]
+In particular, $|K_I:H|\,|K_{I^c}:H| = \prod_{i=1}^n |K_i:H| = |G:H|$ for every $I \subseteq [n]$, so $[H,G]$ is group-complemented. Substituting $|G:K_I| = \prod_{i\in I^c}|K_i:H|$ into~\eqref{eq:bool-totients} gives
+\[
+\ph(H,G) = \sum_{I \subseteq [n]} (-1)^{|I|} \prod_{i \in I^c} |K_i:H| = \prod_{i=1}^n (|K_i:H|-1),
+\]
+and Lemma~3.16 of~\cite{bp} gives $\varphi(H,G) = \ph(H,G)$.
+\end{proof}
+
+Before deducing the $2^{n-1}$ lower bound for all solvable groups, we record our two elementary normal-structure lemmas, which hold for arbitrary finite groups.
+
+\begin{lemma}[No Two Index-$2$ Coatoms]\label{lem:no-two-idx2}
+Let $G$ be a finite group and let $[H,G] \cong \mathcal{B}_n$ ($n \ge 2$) be a Boolean interval. No two distinct coatoms $M_1, M_2 \in [H,G]$ can both satisfy $|G:M_1| = |G:M_2| = 2$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $|G:M_1| = |G:M_2| = 2$ with $M_1 \neq M_2$. Then $M_1$ and $M_2$ are both normal in $G$, giving distinct surjective homomorphisms $\chi_1, \chi_2 : G \to C_2$ with kernels $M_1, M_2$. Because $M_1 \neq M_2$, the product map $(\chi_1,\chi_2) : G \to C_2 \times C_2$ is surjective (if $\chi_1(g)=1$ and $\chi_2(g)=0$ and $\chi_1(g')=0$ and $\chi_2(g')=1$, then $gg'$ maps to $(1,1)$). Let $M_3 := \{g \in G : \chi_1(g) = \chi_2(g)\}$. Then $M_3$ is a proper subgroup of $G$ containing $M_1 \cap M_2 \ge H$, and $M_3$ is distinct from both $M_1$ and $M_2$ (since $gg' \in M_3 \setminus (M_1 \cup M_2)$). In $\mathcal{B}_n$, the interval $[M_1 \cap M_2, G]$ is isomorphic to $\mathcal{B}_2$ and therefore has only two proper subgroups strictly containing $M_1 \cap M_2$, namely $M_1$ and $M_2$. This contradiction proves the lemma.
+\end{proof}
+
+\begin{theorem}[Normal-Atom Stripping]\label{thm:strip}
+Let $G$ be a finite group and let $[H,G] \cong \mathcal{B}_n$ ($n \ge 1$) be a Boolean interval with atoms $K_1,\dots,K_n$. Suppose that $H \trianglelefteq K_1$ (which holds automatically whenever $|K_1:H| = 2$). Then:
+\begin{enumerate}
+\item $p := |K_1:H|$ is prime.
+\item $K_1 \le N_G(K_j)$ for every $j \in \{2,\dots,n\}$, and hence $K_1 \le N_G(K_I)$ for every $I \subseteq \{2,\dots,n\}$.
+\item For every $I \subseteq \{2,\dots,n\}$, we have $K_{I \cup \{1\}} = K_1 K_I$, $K_1 \cap K_I = H$, and $|K_{I \cup \{1\}} : H| = p\,|K_I : H|$.
+\item Setting $M := K_{\{2,\dots,n\}}$, we have $G = K_1 M$, $K_1 \cap M = H$, and
+\begin{equation}\label{eq:strip-phi}
+\ph(H,G) = (p-1)\,\ph(H,M),
+\qquad
+\varphi(H,G) = (p-1)\,\varphi(H,M).
+\end{equation}
+\item If $p = 2$, then $|K_j : H| \ge 3$ for every $j \in \{2,\dots,n\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $H \trianglelefteq K_1$ and $[H,K_1] \cong \mathcal{B}_1$, the quotient $K_1/H$ has no proper nontrivial subgroups, so $p = |K_1:H|$ is prime.
+
+(2) Fix $j \in \{2,\dots,n\}$ and let $k \in K_1$. Since $k$ normalizes $H$ and belongs to $M_{1j} := \langle K_1, K_j \rangle$, conjugation by $k$ induces a lattice automorphism of the interval $[H, M_{1j}] \cong \mathcal{B}_2$. It therefore permutes the two atoms $\{K_1, K_j\}$ of $[H, M_{1j}]$. Because $k \in K_1$, conjugation by $k$ fixes $K_1$, so by injectivity it must also fix $K_j$. Hence $K_1 \le N_G(K_j)$. Since $K_I = \langle K_j : j \in I \rangle$, it follows immediately that $K_1 \le N_G(K_I)$ for every $I \subseteq \{2,\dots,n\}$.
+
+(3) Since $K_1$ normalizes $K_I$, the product $K_1 K_I$ is a subgroup of $G$ containing both $K_1$ and $K_I$, and contained in any subgroup containing both; hence $K_1 K_I = K_1 \vee K_I = K_{I \cup \{1\}}$. By Booleanity, $K_1 \cap K_I = H$, so $|K_{I\cup\{1\}}| = |K_1|\,|K_I|/|H|$, giving $|K_{I\cup\{1\}}:H| = p\,|K_I:H|$.
+
+(4) Taking $I = \{2,\dots,n\}$ in (3) yields $G = K_1 M$, $K_1 \cap M = H$, and $|G:H| = p\,|M:H|$. For every $I \subseteq \{2,\dots,n\}$, we therefore have $|G:K_I| = p\,|M:K_I|$ and $|G:K_{I\cup\{1\}}| = |M:K_I|$. Grouping the sum~\eqref{eq:bool-totients} into pairs $(I, I\cup\{1\})$ gives
+\begin{multline*}
+\ph(H,G) = \sum_{I \subseteq \{2,\dots,n\}} (-1)^{|I|}\bigl(|G:K_I| - |G:K_{I\cup\{1\}}|\bigr) \\
+= (p-1)\sum_{I \subseteq \{2,\dots,n\}} (-1)^{|I|}|M:K_I| = (p-1)\,\ph(H,M).
+\end{multline*}
+Grouping $\varphi(H,G)$ similarly using $|K_{I\cup\{1\}}:H| = p\,|K_I:H|$ gives $\varphi(H,G) = (p-1)\,\varphi(H,M)$.
+
+(5) If $p = 2$ and $|K_j:H| = 2$ for some $j \ge 2$, then by (3) we have $|M_{1j}:H| = 2 \cdot 2 = 4$, so $|M_{1j}:K_1| = |M_{1j}:K_j| = 2$. This contradicts Lemma~\ref{lem:no-two-idx2} applied to the rank-$2$ Boolean interval $[H, M_{1j}]$.
+\end{proof}
+
+\begin{theorem}[Complete Resolution for Solvable Groups]\label{thm:solvable}
+Let $G$ be a finite group and let $[H,G] \cong \mathcal{B}_n$ ($n \ge 0$) be a Boolean interval with atoms $K_1,\dots,K_n$. If $G/\core_G(H)$ is solvable, then:
+\begin{enumerate}
+\item $[H,G]$ is group-complemented.
+\item $|K_I : H| = \prod_{i\in I} |K_i : H|$ for every $I \subseteq [n]$.
+\item $\ph(H,G) = \varphi(H,G) = \prod_{i=1}^n (|K_i : H| - 1)$.
+\item For all $n \ge 1$, $\ph(H,G) = \varphi(H,G) \ge 2^{n-1}$.
+\item The bounded coset poset $\hat{C}(H,G)$ is Cohen-Macaulay with top reduced Betti number $\tilde{\beta}_{n-1}(\Delta(C(H,G))) = \varphi(H,G) \ge 2^{n-1} > 0$, the complex $\Delta(C(H,G))$ is not contractible, and $[H,G]$ is linearly primitive.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove (1), (2), and (3) by induction on $|G:H|$. For $n=0$, $H=G$, and all three claims hold with empty product equal to~$1$. Now assume $n \ge 1$. Passing to $G/\core_G(H)$ and $H/\core_G(H)$ preserves $[H,G]$, all indices, group-complementarity, $\varphi$, and $\ph$, so we may assume $\core_G(H) = 1$ and $G$ is nontrivial and solvable.
+
+Let $N \trianglelefteq G$ be a minimal normal subgroup of $G$. Since $G$ is finite and solvable, $N$ is an elementary abelian $p$-group (in particular, abelian). Since $N \neq 1$ and $\core_G(H) = 1$, we have $N \not\le H$, so $H < HN \le G$. Write $HN = K_S$ with $S \subseteq [n]$ nonempty, and $T = [n]\setminus S$.
+
+By Lemma~\ref{lem:ab-factor} applied to $[H,HN]$ and $N \trianglelefteq HN$, the interval $[H,HN]$ is group-complemented, $|K_{I_1}:H| = \prod_{i\in I_1}|K_i:H|$ for all $I_1 \subseteq S$, and $\ph(H,HN) = \varphi(H,HN) = \prod_{i\in S}(|K_i:H|-1)$.
+
+For the upper interval $[HN,G]$, note that $[HN,G] \cong [HN/N, G/N]$ as lattices preserving all indices, and $G/N$ is finite solvable with $|G:HN| < |G:H|$. By the induction hypothesis, $[HN,G]$ is group-complemented, and for every $I_2 \subseteq T$,
+\[
+|K_{I_2\cup S} : HN| = \prod_{j\in I_2} |K_{\{j\}\cup S} : HN|,
+\qquad
+\ph(HN,G) = \varphi(HN,G) = \prod_{j\in T}(|K_{\{j\}\cup S}:HN|-1).
+\]
+By Theorem~\ref{thm:norm-factor}(1) applied to $I = \{j\}$ ($j \in T$), we have $|K_j:H| = |K_\emptyset:H|\,|K_{\{j\}\cup S}:HN| = |K_{\{j\}\cup S}:HN|$. Applying Theorem~\ref{thm:norm-factor}(1) to arbitrary $I = I_1 \sqcup I_2$ gives
+\[
+|K_I:H| = |K_{I_1}:H|\,|K_{I_2\cup S}:HN| = \left(\prod_{i\in I_1}|K_i:H|\right)\left(\prod_{j\in I_2}|K_j:H|\right) = \prod_{i\in I}|K_i:H|.
+\]
+Theorem~\ref{thm:norm-factor}(2) and~(3) then yield that $[H,G]$ is group-complemented and $\ph(H,G) = \varphi(H,G) = \prod_{i=1}^n(|K_i:H|-1)$, completing the induction.
+
+For (4), every atom satisfies $|K_i:H| \ge 2$, and by Theorem~\ref{thm:strip}(5) at most one atom satisfies $|K_i:H| = 2$. Hence at least $n-1$ factors in $\prod_{i=1}^n(|K_i:H|-1)$ are $\ge 2$ and the remaining factor (if any) is $\ge 1$, giving $\prod_{i=1}^n(|K_i:H|-1) \ge 2^{n-1}$.
+
+For (5), since $[H,G]$ is group-complemented, Theorem~1.7 of~\cite{bp} implies that $\hat{C}(H,G)$ is Cohen-Macaulay with $\tilde{\beta}_{n-1}(\Delta(C(H,G))) = \varphi(H,G) \ge 2^{n-1} > 0$, so $\Delta(C(H,G))$ is not contractible, and Corollary~3.17 and Theorem~3.10 of~\cite{bp} imply that $[H,G]$ is linearly primitive.
+\end{proof}
+
+\section{Sharp Low-Rank Bounds and Minimal Counterexamples}
+
+We now remove the solvability hypothesis entirely in ranks $n \le 3$ (and partial rank~$4$), proving the optimal $2^{n-1}$ lower bound for $\ph(H,G)$ and classifying every case of equality.
+
+\begin{theorem}[Sharp Rank-$1$, Rank-$2$, and Rank-$3$ Bounds]\label{thm:lowrank}
+Let $G$ be any finite group and let $[H,G] \cong \mathcal{B}_n$ be a Boolean interval with atoms $K_1,\dots,K_n$ ordered so that $2 \le a_1 \le \dots \le a_n$, where $a_i := |K_i:H|$. Write $m := |G:H|$.
+\begin{enumerate}
+\item \textbf{Rank $n=1$:} $\ph(H,G) = m - 1 \ge 1 = 2^0$, with equality if and only if $m = 2$.
+\item \textbf{Rank $n=2$:} $\ph(H,G) \ge 2 = 2^1$, with equality if and only if $(a_1,a_2,m) = (2,3,6)$ (in which case $[H,G]$ is group-complemented and $G/\core_G(H) \cong C_6$).
+\item \textbf{Rank $n=3$:} $\ph(H,G) \ge 4 = 2^2$. Moreover:
+\begin{enumerate}
+\item If $a_1 = 2$, then $a_2, a_3 \ge 3$, $\ph(H,G) = \ph(H,M_{23}) \ge 4$, and equality $\ph(H,G) = 4$ holds if and only if $(a_1,a_2,a_3) = (2,3,3)$, $|M_{23}:H| = 9$, and $m = 18$ (in which case $[H,G]$ is group-complemented).
+\item If $a_1 \ge 3$, then $\ph(H,G) \ge 8$, and equality $\ph(H,G) = 8$ holds if and only if $a_1=a_2=a_3=3$, $|M_{ij}:H| = 9$ for all $i < j$, and $m = 27$ (in which case $G/\core_G(H)$ embeds into $S_3^3$, hence is solvable, and $[H,G]$ is group-complemented).
+\end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Immediate from $\ph(H,G) = m - 1$ and $m \ge 2$.
+
+(2) Here $\ph(H,G) = m - m/a_1 - m/a_2 + 1$. Since $K_1,K_2 < G$, we have $a_1 \mid m$, $a_2 \mid m$, and $a_2 < m$. By Lemma~\ref{lem:no-two-idx2}, we cannot have both $m = 2a_1$ and $m = 2a_2$; by Theorem~\ref{thm:strip}(5), we cannot have $a_1 = a_2 = 2$.
+\begin{itemize}
+\item If $a_1 = 2$, then $a_2 \ge 3$. Since $m \ge 2a_2$ and $a_2 \mid m$, we get $\ph(H,G) = m/2 - m/a_2 + 1 = (m/a_2)(a_2/2 - 1) + 1$ (written in integers: $2\ph = m - 2(m/a_2) + 2$, and $3(m/a_2) \le m$ gives $m - 2(m/a_2) \ge m/3 \ge 2a_2/3 \ge 2$, hence $\ph \ge 2$). Moreover, if $a_2 \ge 4$, then $4(m/a_2) \le m$ and $m/a_2 \ge 2$ imply $m - m/2 - m/a_2 + 1 \ge m/4 + 1 \ge 3$. If $a_2 = 3$, then $\ph = m/6 + 1 \ge 2$ with equality if and only if $m = 6$. In that case $m = a_1 a_2$ so $[H,G]$ is group-complemented, and since $H \trianglelefteq K_1$ and $|G:K_2| = 2$ implies $K_2 \trianglelefteq G$, we have $H = K_1 \cap K_2 \trianglelefteq G$ and $G/H \cong C_6$.
+\item If $a_1 \ge 3$, then $3(m/a_i) \le m$ for $i=1,2$, so $m - m/a_1 - m/a_2 \ge m/3$. If $a_1 = a_2 = 3$, then since $m \neq 6$ (by Lemma~\ref{lem:no-two-idx2}) and $3 \mid m$ with $m > 3$, we have $m \ge 9$, giving $\ph = m/3 + 1 \ge 4$. If $a_2 \ge 4$, then $4(m/a_2) \le m$ and $3(m/a_1) \le m$ give $m - m/a_1 - m/a_2 \ge 5m/12$; since $m \ge 2a_2 \ge 8$, we get $\ph \ge 10/3 + 1 > 4$, hence $\ph \ge 5$. In every case with $a_1 \ge 3$ we in fact have $\ph(H,G) \ge 4$, with equality if and only if $(a_1,a_2,m) = (3,3,9)$.
+\end{itemize}
+This proves (2) as well as the sharper auxiliary bound: whenever $a_1,a_2 \ge 3$, $\ph(H,G) \ge 4$ with equality if and only if $(a_1,a_2,m) = (3,3,9)$.
+
+(3) Write $M_{ij} := K_{\{i,j\}}$, $m_{ij} := |M_{ij}:H|$, and $q_{ij} := |G:M_{ij}| = m/m_{ij} \ge 2$. Then
+\[
+\ph(H,G) = m - \frac{m}{a_1} - \frac{m}{a_2} - \frac{m}{a_3} + q_{12} + q_{13} + q_{23} - 1.
+\]
+\emph{Subcase (a): $a_1 = 2$.} By Theorem~\ref{thm:strip}, $a_2, a_3 \ge 3$ and $\ph(H,G) = \ph(H,M_{23})$. By the auxiliary bound proved in (2) applied to the rank-$2$ interval $[H,M_{23}]$, we obtain $\ph(H,G) \ge 4$, with equality if and only if $(a_2,a_3,m_{23}) = (3,3,9)$ and $m = 2m_{23} = 18$. In the equality case, $|K_2:H|\,|K_3:H| = 9 = m_{23}$ gives group-complementarity of $[H,M_{23}]$, and Theorem~\ref{thm:strip}(3) multiplies every index by~$2$ upon adjoining $K_1$, so $|K_I:H|\,|K_{I^c}:H| = 18 = |G:H|$ for all $I \subseteq [3]$; hence $[H,G]$ is group-complemented.
+
+\emph{Subcase (b): $3 \le a_1 \le a_2 \le a_3$.} Then $m/a_1 + m/a_2 + m/a_3 \le m$, so $m - m/a_1 - m/a_2 - m/a_3 \ge 0$. By Lemma~\ref{lem:no-two-idx2}, at most one of $q_{12},q_{13},q_{23}$ can equal~$2$.
+\begin{itemize}
+\item If $q_{12},q_{13},q_{23} \ge 3$, then $\ph(H,G) \ge 0 + 3 + 3 + 3 - 1 = 8$. Equality holds if and only if $q_{12}=q_{13}=q_{23}=3$ and $m/a_1 + m/a_2 + m/a_3 = m$, which (since $a_i \ge 3$) forces $a_1=a_2=a_3=3$ and $m = 3m_{ij}$ for all pairs $i < j$. To conclude $m = 27$ and $m_{ij} = 9$, pass to $\overline{G} = G/\core_G(H)$ and $\overline{H} = H/\core_G(H)$, so $\core_{\overline{G}}(\overline{H}) = 1$. For each pair $i < j$, the action of $\overline{G}$ on the $3$ cosets of $\overline{M}_{ij}$ gives a homomorphism $\overline{G} \to S_3$ with kernel $C_{ij} = \core_{\overline{G}}(\overline{M}_{ij})$. The normal subgroup $C_{12}\cap C_{13}\cap C_{23}$ lies in $\overline{M}_{12}\cap\overline{M}_{13}\cap\overline{M}_{23} = \overline{H}$, hence is trivial. Thus $\overline{G}$ embeds into $S_3^3$ and is solvable. By Theorem~\ref{thm:solvable}, $[H,G]$ is group-complemented, so $m_{ij} = a_i a_j = 9$ and $m = a_1 a_2 a_3 = 27$.
+\item Suppose one coatom $M_{uv}$ has index~$2$ in $G$, and let $w$ be the remaining index in $\{1,2,3\}$. Since $M_{uv} \trianglelefteq G$, for each $i \in \{u,v\}$ we have $M_{uv} \cap M_{iw} = K_i$ and $M_{uv} M_{iw} = G$ (as $M_{uv} M_{iw}$ is a subgroup containing both $M_{uv}$ and $M_{iw}$). Hence $|M_{iw}:K_i| = |G:M_{uv}| = 2$, so $m_{iw} = 2a_i$. Since $K_w < M_{iw}$, $a_w$ is a proper divisor of $2a_i$. If $a_w \ge a_i$, this forces $a_w = a_i$, so $|M_{iw}:K_w| = 2 = |M_{iw}:K_i|$, contradicting Lemma~\ref{lem:no-two-idx2} on $[H,M_{iw}]$. Thus $a_w < \min(a_u,a_v)$. Because $a_1 \le a_2 \le a_3$, this is only possible when $w = 1$ and $\{u,v\} = \{2,3\}$, with $3 \le a_1 < a_2 \le a_3$, $a_1 \mid 2a_2$, $a_1 \mid 2a_3$, $m_{12} = 2a_2$, $m_{13} = 2a_3$, and $m = 2m_{23}$. Substituting these into $\ph(H,G)$ gives
+\[
+\ph(H,G) = m - \frac{m}{a_1} - \frac{m_{23}}{a_2} - \frac{m_{23}}{a_3} + 1.
+\]
+If $a_1 = 3$, then $3 \mid 2a_2$ and $3 \mid 2a_3$ imply $a_2, a_3 \ge 6$; since $m_{23} \ge 2a_3 \ge 12$, we get
+\[
+\ph(H,G) \ge 2m_{23} - \frac{2m_{23}}{3} - \frac{m_{23}}{6} - \frac{m_{23}}{6} + 1 = m_{23} + 1 \ge 13 > 8.
+\]
+If $a_1 \ge 4$, then $a_2, a_3 \ge 5$ and $m_{23} \ge 2a_3 \ge 10$, giving
+\[
+\ph(H,G) \ge 2m_{23} - \frac{2m_{23}}{4} - \frac{m_{23}}{5} - \frac{m_{23}}{5} + 1 = \frac{11}{10}m_{23} + 1 \ge 12 > 8.
+\]
+\end{itemize}
+In all subcases $\ph(H,G) \ge 8$ when $a_1 \ge 3$, with equality characterized exactly as claimed.
+\end{proof}
+
+\begin{theorem}[Partial Rank-$4$ Resolution]\label{thm:rank4}
+Let $G$ be any finite group and let $[H,G] \cong \mathcal{B}_4$ be a Boolean interval with atom indices $2 \le a_1 \le a_2 \le a_3 \le a_4$.
+\begin{enumerate}
+\item If $a_1 = 2$, then $a_2,a_3,a_4 \ge 3$ and $\ph(H,G) = \ph(H,M_{234}) \ge 8 = 2^{4-1}$.
+\item If $a_1 \ge 3$ and $\sum_{i=1}^4 a_i^{-1} \le 1$ (in particular, if $a_1 \ge 4$), then $\ph(H,G) \ge 9 > 2^{4-1}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Immediate from Theorem~\ref{thm:strip} (which gives $a_2,a_3,a_4 \ge 3$ and $\ph(H,G) = \ph(H,M_{234})$) and Theorem~\ref{thm:lowrank}(3b) applied to $[H,M_{234}]$.
+
+(2) Write $M_{jk} := K_{\{j,k\}}$ ($m_{jk} := |M_{jk}:H|$), $C_i := K_{[4]\setminus\{i\}}$ ($c_i := |C_i:H|$), and $m := |G:H|$. For each $i \in [4]$ and each pair $\{j,k\} \subset [4]\setminus\{i\}$, we have $M_{jk} < C_i < G$, so $|C_i:M_{jk}| \ge 2$, which reads $2(m/c_i) \le m/m_{jk}$. Summing these $12$ inequalities yields
+\[
+6\sum_{i=1}^4 \frac{m}{c_i} \le 2\sum_{1\le j < k \le 4} \frac{m}{m_{jk}}
+\implies
+3\sum_{i=1}^4 \frac{m}{c_i} \le \sum_{1\le j < k \le 4} \frac{m}{m_{jk}}.
+\]
+Let $S := \sum_{1\le j < k \le 4} (m/m_{jk})$. Since each $M_{jk}$ is proper in $G$, we have $m/m_{jk} \ge 2$ for all $6$ pairs, so $S \ge 12$. Hence $3(S - \sum_{i=1}^4 m/c_i) \ge 2S \ge 24$, so $S - \sum_{i=1}^4 m/c_i \ge 8$. Because $\sum_{i=1}^4 a_i^{-1} \le 1$, we have $m - \sum_{i=1}^4 m/a_i \ge 0$, and therefore
+\[
+\ph(H,G) = \left(m - \sum_{i=1}^4 \frac{m}{a_i}\right) + \left(S - \sum_{i=1}^4 \frac{m}{c_i}\right) + 1 \ge 0 + 8 + 1 = 9. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Minimal Counterexample Structure]\label{thm:mince}
+Suppose Conjecture~1.5 fails for some Boolean interval of finite groups, and let $[H,G] \cong \mathcal{B}_n$ be a counterexample (with $\ph(H,G) \le 0$) minimizing $|G:H|$. Then:
+\begin{enumerate}
+\item $\core_G(H) = 1$.
+\item $n \ge 4$.
+\item No atom $K_i$ satisfies $H \trianglelefteq K_i$; in particular $|K_i:H| \ge 3$ for all $i \in [n]$, and if $n = 4$ then $a_1 = 3$ and $\sum_{i=1}^4 a_i^{-1} > 1$.
+\item No coatom $M_i$ is normal in $G$; in particular $|G:M_i| \ge 3$ for all $i \in [n]$.
+\item $G = HN$ for every nontrivial normal subgroup $N \trianglelefteq G$.
+\item Every minimal normal subgroup $N$ of $G$ is non-abelian (hence $N \cong S^r$ for some non-abelian finite simple group $S$ and integer $r \ge 1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Passing to $G/\core_G(H)$ and $H/\core_G(H)$ preserves $[H,G]$, $|G:H|$, and $\ph(H,G)$, so assume $\core_G(H)=1$ (equivalently, minimize $|G|$).
+
+(2) For $n=0$, $\ph(H,H)=1$; for $n \in \{1,2,3\}$, Theorem~\ref{thm:lowrank} gives $\ph(H,G) \ge 2^{n-1} \ge 1$. Hence $n \ge 4$.
+
+(3) If $H \trianglelefteq K_i$ for some $i$, then Theorem~\ref{thm:strip} gives $\ph(H,G) = (p-1)\ph(H,M)$ with $p \ge 2$ and $|M:H| < |G:H|$. Since $\ph(H,G) \le 0$, we get $\ph(H,M) \le 0$, contradicting minimality. Hence $H \not\trianglelefteq K_i$, so $|K_i:H| \ge 3$ for all $i$. If $n=4$, Theorem~\ref{thm:rank4}(2) forces $\sum_{i=1}^4 a_i^{-1} > 1$, which implies $a_1 = 3$.
+
+(4) If $M_i \trianglelefteq G$, then Corollary~\ref{cor:norm-coatom} gives $\ph(H,G) = (p-1)\ph(H,M_i)$ with $p \ge 2$ and $|M_i:H| < |G:H|$, so $\ph(H,M_i) \le 0$, contradicting minimality. Hence $|G:M_i| \ge 3$.
+
+(5) Let $1 \neq N \trianglelefteq G$. Since $\core_G(H)=1$, $N \not\le H$, so $H < HN \le G$. If $HN < G$, then Theorem~\ref{thm:norm-factor}(2) gives $\ph(H,G) = \ph(H,HN)\ph(HN,G)$, with both $|HN:H| < |G:H|$ and $|G:HN| < |G:H|$. Since $\ph(H,G) \le 0$, at least one factor is $\le 0$, contradicting minimality. Thus $G = HN$.
+
+(6) Let $N$ be a minimal normal subgroup of $G$. By (5), $G = HN$. If $N$ were abelian, Lemma~\ref{lem:ab-factor} would imply that $[H,G]$ is group-complemented and hence $\ph(H,G) = \prod_{i=1}^n(|K_i:H|-1) \ge 1 > 0$, a contradiction. Therefore $N$ is non-abelian, and by the standard structure of minimal normal subgroups of finite groups, $N \cong S^r$ for some non-abelian finite simple group $S$ and $r \ge 1$.
+\end{proof}
+
+\begin{remark}
+Note that for the minimal-counterexample analysis of the \emph{strict} conjecture $\ph(H,G) \neq 0$, items~(1)-(6) hold verbatim (replacing ``$\le 0$'' by ``$= 0$''). For the stronger $2^{n-1}$ lower bound, item~(3) continues to hold for $p=2$ (since $\ph(H,G) = \ph(H,M)$ with $M$ of rank $n-1$, where $\ph < 2^{n-1}$ fails to contradict minimality unless we assume $n \le 4$; for $n=4$ Theorem~\ref{thm:rank4}(1) already rules out $a_1=2$).
+\end{remark}
+
+\section{Resolution of Question~3.25 for Nilpotent and Monolithic Groups}
+
+Recall Question~3.25 of~\cite{bp}: is a nontrivial finite group $G$ linearly primitive if and only if there exists a core-free proper subgroup $H < G$ such that $[H,G]$ is bottom Boolean? (The trivial group $G=1$ is linearly primitive via its trivial representation but possesses no proper subgroup.)
+
+\begin{theorem}[Monolithic Prime-Order Core Lemma]\label{thm:monolithic}
+Let $G$ be a nontrivial finite group possessing a unique minimal normal subgroup $Z$, and assume $|Z| = p$ is prime. Then $G$ is linearly primitive, and there exists a core-free proper subgroup $H < G$ such that the bottom interval of $[H,G]$ is $[H, HZ] \cong \mathcal{B}_1$ (rank~$1$, with $\ph(H,HZ) = p-1 > 0$). Moreover, if $G$ is a finite $p$-group with cyclic center $Z(G) \neq 1$, then $N_G(H)/H$ is cyclic or generalized quaternion.
+\end{theorem}
+
+\begin{proof}
+Because $Z$ is a normal subgroup of prime order $p$, the family $\mathcal{S} := \{K \le G : Z \not\le K\}$ is finite and nonempty ($1 \in \mathcal{S}$). Choose a maximal element $H \in \mathcal{S}$ under inclusion. Clearly $H < G$ (since $Z \le G$).
+\begin{itemize}
+\item \emph{$H$ is core-free:} If $N \trianglelefteq G$ is nontrivial and $N \le H$, then $N$ contains a minimal normal subgroup of $G$; by uniqueness, $Z \le N \le H$, contradicting $H \in \mathcal{S}$.
+\item \emph{$HZ$ is the unique atom of $[H,G]$:} Since $Z \trianglelefteq G$, $HZ$ is a subgroup of $G$ with $H \trianglelefteq HZ$ and $|HZ:H| = |Z : H \cap Z| = |Z| = p$ (as $Z \not\le H$ and $|Z|=p$). For any subgroup $K \le G$ with $H < K$, maximality of $H$ in $\mathcal{S}$ implies $Z \le K$, and hence $HZ \le K$. Thus $HZ$ is the unique atom of $[H,G]$, so the bottom interval of $[H,G]$ is $[H,HZ] \cong \mathcal{B}_1$, with $\ph(H,HZ) = p-1 > 0$.
+\end{itemize}
+By Theorem~3.24 of~\cite{bp}, $G$ is linearly primitive. Finally, if $G$ is a finite $p$-group with cyclic center $Z(G) \neq 1$, then every nontrivial normal subgroup intersects $Z(G)$ nontrivially and therefore contains $Z := \Omega_1(Z(G)) \cong C_p$, so $Z$ is the unique minimal normal subgroup of $G$. Moreover $Z \le Z(G) \le N_G(H)$, so $HZ \le N_G(H)$ and every subgroup of $N_G(H)/H$ of order~$p$ lifts to an atom of $[H,G]$, hence equals $HZ/H$. Thus $N_G(H)/H$ is a nontrivial finite $p$-group with a unique subgroup of order~$p$, and is therefore cyclic or generalized quaternion.
+\end{proof}
+
+\begin{theorem}[Complete Resolution of Question~3.25 for Nilpotent Groups]\label{thm:q325}
+Let $G$ be a nontrivial finite nilpotent group (in particular, any nontrivial finite $p$-group). The following are equivalent:
+\begin{enumerate}
+\item $G$ is linearly primitive.
+\item The center $Z(G)$ is cyclic.
+\item There exists a core-free proper subgroup $H < G$ such that $[H,G]$ is bottom Boolean.
+\end{enumerate}
+Moreover, when these hold and $G = \prod_{i=1}^k P_i$ is the Sylow decomposition with distinct primes $p_1,\dots,p_k$, the witness $H$ may be chosen so that the bottom interval $[H,B]$ is group-complemented Boolean of rank $k = \omega(|G|)$ with $\ph(H,B) = \prod_{i=1}^k (p_i - 1) \ge 2^{k-1}$.
+\end{theorem}
+
+\begin{proof}
+$(1) \Rightarrow (2)$: By Schur's lemma, in any faithful irreducible complex representation of $G$, the center $Z(G)$ embeds into $\mathbb{C}^\times$ as a finite subgroup, hence is cyclic.
+
+$(2) \Rightarrow (3)$: Write $G = \prod_{i=1}^k P_i$ where $P_i$ is the unique Sylow $p_i$-subgroup of $G$ ($k \ge 1$, distinct primes $p_1,\dots,p_k$, each $|P_i| > 1$). Then $Z(G) = \prod_{i=1}^k Z(P_i)$. Since $Z(G)$ is cyclic, each factor $Z(P_i)$ is cyclic (and nontrivial, as $P_i$ is a nontrivial $p_i$-group). By Theorem~\ref{thm:monolithic}, for each $i$ there exists a core-free proper subgroup $H_i < P_i$ such that $H_i Z_i$ ($Z_i = \Omega_1(Z(P_i)) \cong C_{p_i}$) is the unique atom of $[H_i, P_i]$, with $|H_i Z_i : H_i| = p_i$.
+
+Set $H := \prod_{i=1}^k H_i < G$. Because the orders $|P_i|$ are pairwise coprime, every subgroup $K \le G$ decomposes uniquely as $K = \prod_{i=1}^k (K \cap P_i)$ (and $K \trianglelefteq G$ if and only if each $K \cap P_i \trianglelefteq P_i$). Consequently:
+\begin{itemize}
+\item If $N \trianglelefteq G$ and $N \le H$, then $N \cap P_i \trianglelefteq P_i$ and $N \cap P_i \le H_i$, so $N \cap P_i = 1$ for all $i$, hence $N = 1$. Thus $H$ is core-free in $G$.
+\item Every $K \in [H,G]$ decomposes as $K = \prod_{i=1}^k K_i$ with $K_i \in [H_i, P_i]$. Hence the atoms of $[H,G]$ are precisely the $k$ subgroups $A_j := H_j Z_j \times \prod_{i \neq j} H_i$, their join is $B := \prod_{i=1}^k (H_i Z_i)$, and $[H,B] \cong \prod_{i=1}^k [H_i, H_i Z_i] \cong \mathcal{B}_k$ is group-complemented Boolean of rank~$k$, with $\ph(H,B) = \prod_{i=1}^k (p_i - 1) \ge 2^{k-1}$.
+\end{itemize}
+
+$(3) \Rightarrow (1)$: Suppose $H < G$ is core-free and the bottom interval $[H,B]$ of $[H,G]$ is Boolean. Since $H < G$, the interval $[H,G]$ has at least one atom, so $B > H$ and the rank $r$ of $[H,B]$ satisfies $r \ge 1$. Because $G$ is nilpotent, $B$ is solvable, so Theorem~\ref{thm:solvable}(4) gives $\ph(H,B) \ge 2^{r-1} \ge 1 > 0$. By Theorem~3.24 of~\cite{bp}, $G$ is linearly primitive.
+\end{proof}
+
+\section{Exact Finite-Group Verification and Lean~4.36.0 Summary}
+
+All theorems in Sections~2-4 are proved analytically without reliance on computation. As an independent sanity and regression check, we built a four-layer verification suite accompanying the repository:
+\begin{enumerate}
+\item \textbf{Exact zero-float Python verifier} (\texttt{src/verify\_zero\_float.py}, pure stdlib, AST zero-float tuple $(0,0,0)$): exhaustively constructs all subgroups and normal subgroups of $11$ finite solvable groups, checks every Boolean interval via block systems on $H\backslash G$, verifies group-complementarity, the index product formula, $\ph=\varphi=\prod(a_i-1)\ge 2^{n-1}$, normal-subgroup factorization for every $N \trianglelefteq G$, and normal-atom stripping; verifies $12$ non-group-complemented and extremal examples; verifies Theorem~\ref{thm:q325} on $15$ $p$-groups and $5$ composite nilpotent groups (confirming non-existence of any core-free bottom-Boolean witness when $Z(G)$ is non-cyclic); and checks bounded integer grids of $1{,}137$ rank-$2$ and $293$ rank-$3$ tuples.
+\item \textbf{High-precision numerical cross-check} (\texttt{src/hp\_check.py}, $50$-digit \texttt{mpmath}): $29$ numerical checks confirming normalized ratios $\ph(H,G)/|G:H|$ agree to within $10^{-45}$. This is a numerical cross-check only and is not used as a proof of exactness.
+\item \textbf{Adversarial test suite} (\texttt{tests/}\allowbreak\texttt{test\_boolean\_intervals.py}, \texttt{pytest -W error}): $10/10$ tests verifying AST zero-float compliance, JSON invariants, rank-$4$ non-group-complemented factorization for $[D_8\times D_8,\, \PSL_2(7)\times\PSL_2(7)]$, non-existence of a bottom-Boolean interval in $C_3^3$, and no-two-index-$2$-coatoms.
+\item \textbf{Pure-\texttt{Init} Lean~4.36.0 formalization} (\texttt{lean/}\allowbreak\texttt{BooleanIntervals.lean}, zero Mathlib, \texttt{-DwarningAsError=true}, \texttt{leanchecker {-}{-}fresh}): mechanically verifies $36$ declarations listed verbatim in Appendix~\ref{app:lean}, with every axiom set contained in $\{\mathtt{propext},\allowbreak \mathtt{Classical.choice},\allowbreak \mathtt{Quot.sound}\}$.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Exhaustive exact verification across $11$ finite solvable groups (\texttt{src/verify\_zero\_float.py}). Every Boolean interval checked ($152/152$) is group-complemented and satisfies $\ph = \varphi = \prod(a_i-1) \ge 2^{n-1}$.}
+\label{tab:solvable}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Group $G$ & $|G|$ & Subgroups & $N \trianglelefteq G$ & Bool.\ int. & Fact. & Strip. & $\min \ph$ \\
+\midrule
+% BEGIN_SOLVABLE_TABLE
+$S_3$ & 6 & 6 & 3 & 4 & 12 & 1 & 1 \\
+$A_4$ & 12 & 10 & 3 & 5 & 15 & 1 & 2 \\
+$S_4$ & 24 & 30 & 4 & 12 & 48 & 5 & 1 \\
+$D_{12}$ & 12 & 16 & 7 & 12 & 84 & 9 & 1 \\
+$F_{20}$ & 20 & 14 & 4 & 11 & 44 & 6 & 1 \\
+$\SL_2(3)$ & 24 & 15 & 4 & 5 & 20 & 1 & 2 \\
+$\GL_2(3)$ & 48 & 55 & 5 & 12 & 60 & 5 & 1 \\
+$C_2 \times S_3$ & 12 & 16 & 7 & 12 & 84 & 9 & 1 \\
+$S_3 \times S_3$ & 36 & 60 & 10 & 30 & 300 & 15 & 1 \\
+$C_2 \times S_4$ & 48 & 98 & 9 & 28 & 252 & 21 & 1 \\
+$S_3 \wr C_2$ & 72 & 112 & 7 & 21 & 147 & 12 & 1 \\
+% END_SOLVABLE_TABLE
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Exact invariants of $12$ non-group-complemented and sharp extremal Boolean intervals (\texttt{src/verify\_zero\_float.py}). The entry $[D_8, S_6]$ illustrates Theorem~\ref{thm:strip} stripping an index-$2$ atom to $[D_8, A_6]$.}
+\label{tab:examples}
+\small
+\begin{tabular}{@{}lrcclrr@{}}
+\toprule
+Interval $[H,G]$ & Rank & $|G:H|$ & GC? & Atom indices & $\ph(H,G)$ & $\varphi(H,G)$ \\
+\midrule
+% BEGIN_EXAMPLES_TABLE
+$[1, C_6]$ & 2 & 6 & yes & $(2,3)$ & 2 & 2 \\
+$[D_8, \PSL_2(7)]$ & 2 & 21 & no & $(3,3)$ & 8 & 16 \\
+$[S_3, \PSL_2(7)]$ & 2 & 28 & no & $(4,4)$ & 15 & 21 \\
+$[D_8, A_6]$ & 2 & 45 & no & $(3,3)$ & 16 & 40 \\
+$[D_8, S_6]$ & 3 & 90 & no & $(2,3,3)$ & 16 & 40 \\
+$[A_4, \PSL_2(11)]$ & 2 & 55 & no & $(5,5)$ & 34 & 46 \\
+$[D_{10}, \PSL_2(11)]$ & 2 & 66 & no & $(6,6)$ & 45 & 55 \\
+$[F_{21}, A_7]$ & 2 & 120 & no & $(8,8)$ & 91 & 105 \\
+$[1 \times S_2^2, C_2 \times S_3^2]$ & 3 & 18 & yes & $(2,3,3)$ & 4 & 4 \\
+$[S_2^3, S_3^3]$ & 3 & 27 & yes & $(3,3,3)$ & 8 & 8 \\
+$[D_8 \times 1, \PSL_2(7) \times C_2]$ & 3 & 42 & no & $(2,3,3)$ & 8 & 16 \\
+$[D_8 \times S_2, \PSL_2(7) \times S_3]$ & 3 & 63 & no & $(3,3,3)$ & 16 & 32 \\
+% END_EXAMPLES_TABLE
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Exact verification of Theorem~\ref{thm:q325} on $15$ finite $p$-groups (\texttt{src/verify\_zero\_float.py}). When $Z(G)$ is non-cyclic, all core-free proper subgroups were checked and none yields a bottom-Boolean interval.}
+\label{tab:q325}
+\small
+\begin{tabular}{@{}lrccrr@{}}
+\toprule
+Group $G$ & $|G|$ & $Z(G)$ cyclic? & $|H|$ & Bottom rank & $\ph(H,B)$ \\
+\midrule
+% BEGIN_Q325_PG_TABLE
+$C_2$ & 2 & yes & 1 & 1 & 1 \\
+$C_4$ & 4 & yes & 1 & 1 & 1 \\
+$C_2 \times C_2$ & 4 & no & none & - & - \\
+$D_8$ & 8 & yes & 2 & 1 & 1 \\
+$Q_8$ & 8 & yes & 1 & 1 & 1 \\
+$C_2 \times C_4$ & 8 & no & none & - & - \\
+$D_{16}$ & 16 & yes & 2 & 1 & 1 \\
+$Q_{16}$ & 16 & yes & 1 & 1 & 1 \\
+$\mathrm{SD}_{16}$ & 16 & yes & 2 & 1 & 1 \\
+$C_4 \rtimes C_4$ & 16 & no & none & - & - \\
+$M_{16}$ & 16 & yes & 2 & 1 & 1 \\
+$C_2 \times D_8$ & 16 & no & none & - & - \\
+$C_2 \times Q_8$ & 16 & no & none & - & - \\
+$\Heis_3(\mathbb{F}_3)$ & 27 & yes & 3 & 1 & 2 \\
+$C_3 \times C_3$ & 9 & no & none & - & - \\
+% END_Q325_PG_TABLE
+\bottomrule
+\end{tabular}
+\end{table}
+
+In addition to Table~\ref{tab:q325}, five composite nilpotent direct products ($D_8 \times C_3$, $Q_8 \times C_3$, $Q_8 \times C_5$, $D_8 \times \Heis_3(\mathbb{F}_3)$, and $C_2 \times C_3 \times C_5$) were checked explicitly, producing core-free witnesses with group-complemented bottom-Boolean intervals of ranks $2,2,2,2,3$ and bottom dual Euler totients $2,2,4,2,8$, respectively.
+
+For the rank-$4$ non-group-complemented direct product $[D_8 \times D_8,\, \PSL_2(7) \times \PSL_2(7)]$ (of order $28{,}224$ and index $441$), exact integer evaluation in \texttt{tests/test\_boolean\_intervals.py} and the Lean certificate \texttt{cert\_PSL2\_7\_sq} confirm $\ph = 8 \cdot 8 = 64$ and $\varphi = 16 \cdot 16 = 256$, consistent with Theorem~\ref{thm:norm-factor}.
+
+\appendix
+
+\section{Audited Lean~4.36.0 Declarations and Scope}\label{app:lean}
+
+The file \texttt{lean/BooleanIntervals.lean} compiles cleanly under Pure-\texttt{Init} Lean~4.36.0 (toolchain \texttt{v4.36.0}) with \texttt{-DwarningAsError=true}, zero Mathlib dependencies, zero \texttt{sorry}, zero custom axioms, and zero \texttt{native\_decide}, and passes \texttt{lake env leanchecker {-}{-}fresh BooleanIntervals}. Table~\ref{tab:lean} lists all $36$ declarations audited in \texttt{lean/AuditAxioms.lean} together with the exact axiom dependencies reported by \texttt{\#print axioms}.
+
+\medskip
+\noindent\textbf{Explicit scope boundary.} The Lean module formalizes: (i) the general alternating-sum factorization, normal-atom stripping, product formula, and $2^{n-1}$ inequality for arbitrary ranks $n$; (ii) the cardinality factorization identity from the subgroup product equation; (iii) the arithmetic rank-$1$, rank-$2$, rank-$3$, and rank-$4$ bounds and equality characterizations; (iv) three abstract structural lemmas modeling Lemma~\ref{lem:no-two-idx2}, conjugation fixing in Theorem~\ref{thm:strip}(2), and maximal-avoiding core-freeness in Theorem~\ref{thm:monolithic}; and (v) $13$ exact integer certificates. It does \emph{not} formalize concrete finite groups or Mathlib's \texttt{Subgroup} lattice API, Dedekind's modular law, Sylow decomposition, or Theorem~1.7/Theorem~3.24 of~\cite{bp}; those connections are proved analytically in Sections~2-4.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.52\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}@{}}
+\caption{Exact axiom audit of all $36$ declarations in \texttt{lean/BooleanIntervals.lean}. ``none'' denotes no axioms reported by \texttt{\#print axioms}.}\label{tab:lean}\\
+\toprule
+Declaration (\texttt{BooleanIntervals.*}) & Axioms reported by \texttt{\#print axioms} \\
+\midrule
+\endfirsthead
+\toprule
+Declaration (\texttt{BooleanIntervals.*}) & Axioms reported by \texttt{\#print axioms} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+% BEGIN_LEAN_TABLE
+\texttt{altSum\_const\_mul} & \texttt{[propext]} \\
+\texttt{altSum\_mul\_const} & \texttt{[propext]} \\
+\texttt{normal\_subgroup\_factorization} & \texttt{[propext, Quot.sound]} \\
+\texttt{normal\_atom\_stripping} & \texttt{[propext, Quot.sound]} \\
+\texttt{gc\_dual\_totient\_eq\_prod} & \texttt{[propext]} \\
+\texttt{gc\_euler\_totient\_eq\_prod} & \texttt{[propext]} \\
+\texttt{gc\_dual\_eq\_euler} & \texttt{[propext]} \\
+\texttt{totientProdNat\_ge\_two\_pow} & \texttt{[propext, Quot.sound]} \\
+\texttt{solvable\_lower\_bound\_nat} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{totientProd\_eq\_nat\_cast} & \texttt{[propext, Quot.sound]} \\
+\texttt{gc\_dual\_totient\_ge\_two\_pow} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{normal\_subgroup\_index\_factor} & \texttt{[propext]} \\
+\texttt{rank1\_bound} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{rank2\_bound} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{rank2\_ge\_four\_of\_all\_ge3} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{rank3\_case\_idx2} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{rank3\_case\_all\_ge3\_no\_idx2\_coatom} & \texttt{[propext, Quot.sound]} \\
+\texttt{rank3\_case\_all\_ge3\_idx2\_coatom} & \texttt{[propext, Quot.sound]} \\
+\texttt{rank4\_case\_all\_ge4} & \texttt{[propext, Quot.sound]} \\
+\texttt{rank4\_strip\_idx2} & \texttt{[propext, Quot.sound]} \\
+\texttt{no\_two\_index2\_coatoms\_third\_subgroup} & none \\
+\texttt{normal\_atom\_fixes\_other} & none \\
+\texttt{monolithic\_max\_avoiding\_unique\_atom} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{cert\_C6} & none \\
+\texttt{cert\_D8\_PSL2\_7} & none \\
+\texttt{cert\_S3\_PSL2\_7} & none \\
+\texttt{cert\_D8\_A6} & none \\
+\texttt{cert\_D8\_S6} & none \\
+\texttt{cert\_A4\_PSL2\_11} & none \\
+\texttt{cert\_D10\_PSL2\_11} & none \\
+\texttt{cert\_F21\_A7} & none \\
+\texttt{cert\_extremal\_rank3} & none \\
+\texttt{cert\_extremal\_rank3\_no\_idx2} & none \\
+\texttt{cert\_PSL2\_7\_x\_C2} & none \\
+\texttt{cert\_PSL2\_7\_x\_S3} & none \\
+\texttt{cert\_PSL2\_7\_sq} & none \\
+% END_LEAN_TABLE
+\end{longtable}
+
+\begin{thebibliography}{9}
+
+\bibitem{bp}
+M.~Balodi and S.~Palcoux,
+\emph{On Boolean intervals of finite groups},
+J.\ Combin.\ Theory Ser.\ A \textbf{157} (2018), 49-69,
+doi:10.1016/j.jcta.2018.02.004,
+arXiv:1604.06765v7.
+
+\bibitem{hall}
+P.~Hall,
+\emph{The Eulerian functions of a group},
+Quart.\ J.\ Math.\ Oxford Ser.\ \textbf{7} (1936), 134-151.
+
+\bibitem{isa}
+I.~M.~Isaacs,
+\emph{Character Theory of Finite Groups},
+AMS Chelsea Publishing, Providence, RI, 2006.
+
+\bibitem{lmps}
+A.~Lucchini, M.~Moscatiello, S.~Palcoux, and P.~Spiga,
+\emph{Boolean lattices in finite alternating and symmetric groups},
+Forum Math.\ Sigma \textbf{8} (2020), e55,
+doi:10.1017/fms.2020.49,
+arXiv:1911.04516v1.
+
+\bibitem{ore}
+O.~Ore,
+\emph{Structures and group theory.\ II},
+Duke Math.\ J.\ \textbf{4} (1938), 247-269.
+
+\bibitem{pal16}
+S.~Palcoux,
+\emph{Dual Ore's theorem for distributive intervals of small index},
+arXiv:1610.07253v1 (2016).
+
+\bibitem{pal17a}
+S.~Palcoux,
+\emph{Euler totient of subfactor planar algebras},
+Proc.\ Amer.\ Math.\ Soc.\ (2018),
+doi:10.1090/proc/14167,
+arXiv:1703.04486v8.
+
+\bibitem{pal17b}
+S.~Palcoux,
+\emph{Dual Ore's theorem on distributive intervals of finite groups},
+J.\ Algebra \textbf{505} (2018), 279-287,
+doi:10.1016/j.jalgebra.2018.03.017,
+arXiv:1708.02565v3.
+
+\bibitem{pal18}
+S.~Palcoux,
+\emph{Ore's theorem on cyclic subfactor planar algebras and beyond},
+Pacific J.\ Math.\ \textbf{292} (2018), 203-221,
+doi:10.2140/pjm.2018.292.203,
+arXiv:1702.02124v3.
+
+\bibitem{ps}
+S.~Palcoux and P.~Spiga,
+\emph{The Boolean intervals of Chevalley type are strongly non group-complemented},
+arXiv:1911.06076v1 (2019).
+
+\end{thebibliography}
+
+\end{document}

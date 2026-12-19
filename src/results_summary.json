@@ -1,0 +1,560 @@
+{
+  "ast_zero_float": [
+    0,
+    0,
+    0
+  ],
+  "solvable_groups_count": 11,
+  "solvable_total_boolean_intervals": 152,
+  "solvable_total_normal_factorizations": 1066,
+  "solvable_total_normal_strippings": 85,
+  "solvable_table": [
+    {
+      "group": "S_3",
+      "order": 6,
+      "subgroups": 6,
+      "normals": 3,
+      "boolean_intervals": 4,
+      "normal_factorizations": 12,
+      "normal_strippings": 1,
+      "min_phi_hat": 1
+    },
+    {
+      "group": "A_4",
+      "order": 12,
+      "subgroups": 10,
+      "normals": 3,
+      "boolean_intervals": 5,
+      "normal_factorizations": 15,
+      "normal_strippings": 1,
+      "min_phi_hat": 2
+    },
+    {
+      "group": "S_4",
+      "order": 24,
+      "subgroups": 30,
+      "normals": 4,
+      "boolean_intervals": 12,
+      "normal_factorizations": 48,
+      "normal_strippings": 5,
+      "min_phi_hat": 1
+    },
+    {
+      "group": "D_12",
+      "order": 12,
+      "subgroups": 16,
+      "normals": 7,
+      "boolean_intervals": 12,
+      "normal_factorizations": 84,
+      "normal_strippings": 9,
+      "min_phi_hat": 1
+    },
+    {
+      "group": "F_20",
+      "order": 20,
+      "subgroups": 14,
+      "normals": 4,
+      "boolean_intervals": 11,
+      "normal_factorizations": 44,
+      "normal_strippings": 6,
+      "min_phi_hat": 1
+    },
+    {
+      "group": "SL(2,3)",
+      "order": 24,
+      "subgroups": 15,
+      "normals": 4,
+      "boolean_intervals": 5,
+      "normal_factorizations": 20,
+      "normal_strippings": 1,
+      "min_phi_hat": 2
+    },
+    {
+      "group": "GL(2,3)",
+      "order": 48,
+      "subgroups": 55,
+      "normals": 5,
+      "boolean_intervals": 12,
+      "normal_factorizations": 60,
+      "normal_strippings": 5,
+      "min_phi_hat": 1
+    },
+    {
+      "group": "C_2 x S_3",
+      "order": 12,
+      "subgroups": 16,
+      "normals": 7,
+      "boolean_intervals": 12,
+      "normal_factorizations": 84,
+      "normal_strippings": 9,
+      "min_phi_hat": 1
+    },
+    {
+      "group": "S_3 x S_3",
+      "order": 36,
+      "subgroups": 60,
+      "normals": 10,
+      "boolean_intervals": 30,
+      "normal_factorizations": 300,
+      "normal_strippings": 15,
+      "min_phi_hat": 1
+    },
+    {
+      "group": "C_2 x S_4",
+      "order": 48,
+      "subgroups": 98,
+      "normals": 9,
+      "boolean_intervals": 28,
+      "normal_factorizations": 252,
+      "normal_strippings": 21,
+      "min_phi_hat": 1
+    },
+    {
+      "group": "S_3 wr C_2",
+      "order": 72,
+      "subgroups": 112,
+      "normals": 7,
+      "boolean_intervals": 21,
+      "normal_factorizations": 147,
+      "normal_strippings": 12,
+      "min_phi_hat": 1
+    }
+  ],
+  "concrete_examples": [
+    {
+      "label": "[1, C_6]",
+      "order_G": 6,
+      "order_H": 1,
+      "index": 6,
+      "rank": 2,
+      "gc": true,
+      "phi_hat": 2,
+      "phi": 2,
+      "atom_indices": [
+        2,
+        3
+      ],
+      "coatom_indices": [
+        2,
+        3
+      ],
+      "normal_atom_primes": [
+        2,
+        3
+      ],
+      "normal_factorizations_checked": 4
+    },
+    {
+      "label": "[D_8, PSL(2,7)]",
+      "order_G": 168,
+      "order_H": 8,
+      "index": 21,
+      "rank": 2,
+      "gc": false,
+      "phi_hat": 8,
+      "phi": 16,
+      "atom_indices": [
+        3,
+        3
+      ],
+      "coatom_indices": [
+        7,
+        7
+      ],
+      "normal_atom_primes": [],
+      "normal_factorizations_checked": 2
+    },
+    {
+      "label": "[S_3, PSL(2,7)]",
+      "order_G": 168,
+      "order_H": 6,
+      "index": 28,
+      "rank": 2,
+      "gc": false,
+      "phi_hat": 15,
+      "phi": 21,
+      "atom_indices": [
+        4,
+        4
+      ],
+      "coatom_indices": [
+        7,
+        7
+      ],
+      "normal_atom_primes": [],
+      "normal_factorizations_checked": 2
+    },
+    {
+      "label": "[D_8, A_6]",
+      "order_G": 360,
+      "order_H": 8,
+      "index": 45,
+      "rank": 2,
+      "gc": false,
+      "phi_hat": 16,
+      "phi": 40,
+      "atom_indices": [
+        3,
+        3
+      ],
+      "coatom_indices": [
+        15,
+        15
+      ],
+      "normal_atom_primes": [],
+      "normal_factorizations_checked": 2
+    },
+    {
+      "label": "[D_8, S_6]",
+      "order_G": 720,
+      "order_H": 8,
+      "index": 90,
+      "rank": 3,
+      "gc": false,
+      "phi_hat": 16,
+      "phi": 40,
+      "atom_indices": [
+        2,
+        3,
+        3
+      ],
+      "coatom_indices": [
+        2,
+        15,
+        15
+      ],
+      "normal_atom_primes": [
+        2
+      ],
+      "normal_factorizations_checked": 3
+    },
+    {
+      "label": "[A_4, PSL(2,11)]",
+      "order_G": 660,
+      "order_H": 12,
+      "index": 55,
+      "rank": 2,
+      "gc": false,
+      "phi_hat": 34,
+      "phi": 46,
+      "atom_indices": [
+        5,
+        5
+      ],
+      "coatom_indices": [
+        11,
+        11
+      ],
+      "normal_atom_primes": [],
+      "normal_factorizations_checked": 2
+    },
+    {
+      "label": "[D_10, PSL(2,11)]",
+      "order_G": 660,
+      "order_H": 10,
+      "index": 66,
+      "rank": 2,
+      "gc": false,
+      "phi_hat": 45,
+      "phi": 55,
+      "atom_indices": [
+        6,
+        6
+      ],
+      "coatom_indices": [
+        11,
+        11
+      ],
+      "normal_atom_primes": [],
+      "normal_factorizations_checked": 2
+    },
+    {
+      "label": "[F_21, A_7]",
+      "order_G": 2520,
+      "order_H": 21,
+      "index": 120,
+      "rank": 2,
+      "gc": false,
+      "phi_hat": 91,
+      "phi": 105,
+      "atom_indices": [
+        8,
+        8
+      ],
+      "coatom_indices": [
+        15,
+        15
+      ],
+      "normal_atom_primes": [],
+      "normal_factorizations_checked": 0
+    },
+    {
+      "label": "[1 x S_2^2, C_2 x S_3^2]",
+      "order_G": 72,
+      "order_H": 4,
+      "index": 18,
+      "rank": 3,
+      "gc": true,
+      "phi_hat": 4,
+      "phi": 4,
+      "atom_indices": [
+        2,
+        3,
+        3
+      ],
+      "coatom_indices": [
+        2,
+        3,
+        3
+      ],
+      "normal_atom_primes": [
+        2
+      ],
+      "normal_factorizations_checked": 28
+    },
+    {
+      "label": "[S_2^3, S_3^3]",
+      "order_G": 216,
+      "order_H": 8,
+      "index": 27,
+      "rank": 3,
+      "gc": true,
+      "phi_hat": 8,
+      "phi": 8,
+      "atom_indices": [
+        3,
+        3,
+        3
+      ],
+      "coatom_indices": [
+        3,
+        3,
+        3
+      ],
+      "normal_atom_primes": [],
+      "normal_factorizations_checked": 38
+    },
+    {
+      "label": "[D_8 x 1, PSL(2,7) x C_2]",
+      "order_G": 336,
+      "order_H": 8,
+      "index": 42,
+      "rank": 3,
+      "gc": false,
+      "phi_hat": 8,
+      "phi": 16,
+      "atom_indices": [
+        2,
+        3,
+        3
+      ],
+      "coatom_indices": [
+        2,
+        7,
+        7
+      ],
+      "normal_atom_primes": [
+        2
+      ],
+      "normal_factorizations_checked": 4
+    },
+    {
+      "label": "[D_8 x S_2, PSL(2,7) x S_3]",
+      "order_G": 1008,
+      "order_H": 16,
+      "index": 63,
+      "rank": 3,
+      "gc": false,
+      "phi_hat": 16,
+      "phi": 32,
+      "atom_indices": [
+        3,
+        3,
+        3
+      ],
+      "coatom_indices": [
+        3,
+        7,
+        7
+      ],
+      "normal_atom_primes": [],
+      "normal_factorizations_checked": 6
+    }
+  ],
+  "q325_pgroups": [
+    {
+      "group": "C_2",
+      "order": 2,
+      "p": 2,
+      "Z_cyclic": true,
+      "witness_order": 1,
+      "bottom_rank": 1,
+      "phi_hat_bottom": 1
+    },
+    {
+      "group": "C_4",
+      "order": 4,
+      "p": 2,
+      "Z_cyclic": true,
+      "witness_order": 1,
+      "bottom_rank": 1,
+      "phi_hat_bottom": 1
+    },
+    {
+      "group": "C_2 x C_2",
+      "order": 4,
+      "p": 2,
+      "Z_cyclic": false,
+      "witness_order": null,
+      "bottom_rank": null,
+      "phi_hat_bottom": null
+    },
+    {
+      "group": "D_8",
+      "order": 8,
+      "p": 2,
+      "Z_cyclic": true,
+      "witness_order": 2,
+      "bottom_rank": 1,
+      "phi_hat_bottom": 1
+    },
+    {
+      "group": "Q_8",
+      "order": 8,
+      "p": 2,
+      "Z_cyclic": true,
+      "witness_order": 1,
+      "bottom_rank": 1,
+      "phi_hat_bottom": 1
+    },
+    {
+      "group": "C_2 x C_4",
+      "order": 8,
+      "p": 2,
+      "Z_cyclic": false,
+      "witness_order": null,
+      "bottom_rank": null,
+      "phi_hat_bottom": null
+    },
+    {
+      "group": "D_16",
+      "order": 16,
+      "p": 2,
+      "Z_cyclic": true,
+      "witness_order": 2,
+      "bottom_rank": 1,
+      "phi_hat_bottom": 1
+    },
+    {
+      "group": "Q_16",
+      "order": 16,
+      "p": 2,
+      "Z_cyclic": true,
+      "witness_order": 1,
+      "bottom_rank": 1,
+      "phi_hat_bottom": 1
+    },
+    {
+      "group": "SD_16",
+      "order": 16,
+      "p": 2,
+      "Z_cyclic": true,
+      "witness_order": 2,
+      "bottom_rank": 1,
+      "phi_hat_bottom": 1
+    },
+    {
+      "group": "C_4 : C_4",
+      "order": 16,
+      "p": 2,
+      "Z_cyclic": false,
+      "witness_order": null,
+      "bottom_rank": null,
+      "phi_hat_bottom": null
+    },
+    {
+      "group": "M_16",
+      "order": 16,
+      "p": 2,
+      "Z_cyclic": true,
+      "witness_order": 2,
+      "bottom_rank": 1,
+      "phi_hat_bottom": 1
+    },
+    {
+      "group": "C_2 x D_8",
+      "order": 16,
+      "p": 2,
+      "Z_cyclic": false,
+      "witness_order": null,
+      "bottom_rank": null,
+      "phi_hat_bottom": null
+    },
+    {
+      "group": "C_2 x Q_8",
+      "order": 16,
+      "p": 2,
+      "Z_cyclic": false,
+      "witness_order": null,
+      "bottom_rank": null,
+      "phi_hat_bottom": null
+    },
+    {
+      "group": "Heis_3(F_3)",
+      "order": 27,
+      "p": 3,
+      "Z_cyclic": true,
+      "witness_order": 3,
+      "bottom_rank": 1,
+      "phi_hat_bottom": 2
+    },
+    {
+      "group": "C_3 x C_3",
+      "order": 9,
+      "p": 3,
+      "Z_cyclic": false,
+      "witness_order": null,
+      "bottom_rank": null,
+      "phi_hat_bottom": null
+    }
+  ],
+  "q325_nilpotent": [
+    {
+      "group": "D_8 x C_3",
+      "order": 24,
+      "witness_order": 2,
+      "bottom_rank": 2,
+      "phi_hat_bottom": 2
+    },
+    {
+      "group": "Q_8 x C_3",
+      "order": 24,
+      "witness_order": 1,
+      "bottom_rank": 2,
+      "phi_hat_bottom": 2
+    },
+    {
+      "group": "Q_8 x C_5",
+      "order": 40,
+      "witness_order": 1,
+      "bottom_rank": 2,
+      "phi_hat_bottom": 4
+    },
+    {
+      "group": "D_8 x Heis_3(F_3)",
+      "order": 216,
+      "witness_order": 6,
+      "bottom_rank": 2,
+      "phi_hat_bottom": 2
+    },
+    {
+      "group": "C_2 x C_3 x C_5",
+      "order": 30,
+      "witness_order": 1,
+      "bottom_rank": 3,
+      "phi_hat_bottom": 8
+    }
+  ],
+  "rank2_arith_checked": 1137,
+  "rank3_arith_checked": 293
+}
